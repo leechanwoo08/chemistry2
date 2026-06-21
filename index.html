@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>화학 II 입자 시스템 시뮬레이터</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="simulator" aria-label="입자 시스템 시뮬레이터">
+        <div class="stage">
+          <canvas id="particleCanvas" aria-label="폭발과 연기 입자 시뮬레이션"></canvas>
+          <div class="stage-readout" aria-live="polite">
+            <span id="speedReadout">v = 0 px/s</span>
+            <span id="densityReadout">rho = 0.00</span>
+            <span id="volumeReadout">V/V0 = 1.00</span>
+          </div>
+        </div>
+
+        <aside class="controls" aria-label="화학 변수 조절">
+          <header>
+            <p class="eyebrow">Chemistry II Particle System</p>
+            <h1>기체 법칙 기반 폭발·연기 테스트</h1>
+          </header>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="temperature">절대온도 T</label>
+              <output id="temperatureValue" for="temperature">1200 K</output>
+            </div>
+            <input id="temperature" type="range" min="250" max="2600" step="10" value="1200" />
+            <div class="scale-row">
+              <span>저온</span>
+              <span>v ∝ sqrt(T)</span>
+              <span>고온</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="pressure">기체 압력 P</label>
+              <output id="pressureValue" for="pressure">1.80 atm</output>
+            </div>
+            <input id="pressure" type="range" min="0.20" max="5.00" step="0.05" value="1.80" />
+            <div class="scale-row">
+              <span>희박</span>
+              <span>PV = nRT</span>
+              <span>고밀도</span>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button id="burstButton" type="button">폭발 재생</button>
+            <button id="pauseButton" type="button" class="secondary">일시정지</button>
+          </div>
+
+          <dl class="formula-list">
+            <div>
+              <dt>속도</dt>
+              <dd id="velocityFormula">sqrt(1200 / 300) x 기준 속도</dd>
+            </div>
+            <div>
+              <dt>상대 밀도</dt>
+              <dd id="densityFormula">P / (T / 300 K)</dd>
+            </div>
+            <div>
+              <dt>알파 감쇠</dt>
+              <dd id="alphaFormula">P(t) = P0 / V(t)</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="report-grid" aria-label="보고서 구체화 자료">
+        <article>
+          <h2>알고리즘 흐름</h2>
+          <ol class="flow-list">
+            <li>폭발 온도 T 입력 후 초기 속도 v = k sqrt(T / 300)를 계산한다.</li>
+            <li>입자마다 무작위 방향 벡터를 부여해 분자 운동론의 확산을 모사한다.</li>
+            <li>프레임마다 위치를 현재 위치 + 속도 x 방향 x 시간으로 갱신한다.</li>
+            <li>시간이 지날수록 부피 V(t)를 키우고 P(t) = P0 / V(t)로 압력을 낮춘다.</li>
+            <li>압력과 밀도 감소에 맞춰 크기는 커지고 불투명도는 낮아진다.</li>
+          </ol>
+        </article>
+
+        <article>
+          <h2>변수 매핑</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>화학량</th>
+                <th>시뮬레이션 변수</th>
+                <th>시각 효과</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>절대온도 T</td>
+                <td>Initial Velocity</td>
+                <td>고온일수록 연기가 빠르고 높게 퍼진다.</td>
+              </tr>
+              <tr>
+                <td>기체 압력 P</td>
+                <td>Opacity, Particle Count</td>
+                <td>고압일수록 짙고 조밀한 연기로 보인다.</td>
+              </tr>
+              <tr>
+                <td>부피 V</td>
+                <td>Size Growth, Alpha Decay</td>
+                <td>팽창할수록 입자는 커지고 옅어진다.</td>
+              </tr>
+              <tr>
+                <td>확산</td>
+                <td>Random Vector Force</td>
+                <td>입자마다 다른 방향으로 무질서하게 움직인다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
